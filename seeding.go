@@ -11,10 +11,6 @@ import (
 	"time"
 )
 
-// type DbTable interface {
-// 	toInsertArgs() []any
-// }
-
 type Province struct {
 	Code      int64
 	Name      string
@@ -29,7 +25,7 @@ func (p *Province) toInsertArgs() []any {
 	if err == nil {
 		metaString = string(meta_enc)
 	} else {
-		fmt.Println("failed to marshal area : ", err)
+		FileLog.Warn("[seeding]> failed to marshal area : ", err)
 	}
 	return []any{
 		p.Code,
@@ -45,11 +41,14 @@ func NewProvince(csvLine []string) *Province {
 	long := csvLine[len(csvLine)-1]
 	code, err := strconv.ParseInt(csvLine[0], 10, 64)
 	if err != nil {
-		fmt.Println("error when parsing code from province", err)
+		FileLog.Warn("[seeding]> error when parsing code from province", err)
 	}
-	meta, err := NewMetaArea(lat, long)
-	if err != nil {
-		fmt.Println("error when creating met attribute for province", err)
+	meta, errors := NewMetaArea(lat, long)
+	if len(errors) >= 1 {
+		for i := range errors {
+			logHeader := fmt.Sprintf("[seeding]> error when creating meta attribute for Province %d ", code)
+			FileLog.Warn(logHeader, errors[i])
+		}
 	}
 	return &Province{
 		Code:      code,
@@ -90,15 +89,18 @@ func NewCity(csvLine []string) *City {
 	long := csvLine[len(csvLine)-1]
 	code, err := strconv.ParseInt(csvLine[0], 10, 64)
 	if err != nil {
-		fmt.Println("error when parsing code from city", err)
+		FileLog.Warn("[seeding]> error when parsing code from city", err)
 	}
 	provCode, err := strconv.ParseInt(csvLine[1], 0, 64)
 	if err != nil {
-		fmt.Println("error when parsing code from city", err)
+		FileLog.Warn("[seeding]> error when parsing code from city", err)
 	}
-	meta, err := NewMetaArea(lat, long)
-	if err != nil {
-		fmt.Println("error when creating met attribute for city", err)
+	meta, errors := NewMetaArea(lat, long)
+	if len(errors) >= 1 {
+		for i := range errors {
+			logHeader := fmt.Sprintf("[seeding]> error when creating meta attribute for City %d ", code)
+			FileLog.Warn(logHeader, errors[i])
+		}
 	}
 	return &City{
 		Code:         code,
@@ -140,15 +142,21 @@ func NewDistrict(csvLine []string) *District {
 	long := csvLine[len(csvLine)-1]
 	code, err := strconv.ParseInt(csvLine[0], 10, 64)
 	if err != nil {
-		fmt.Println("error when parsing code from District", err)
+		FileLog.Warn("[seeding]> error when parsing code from District", err)
 	}
 	cityCode, err := strconv.ParseInt(csvLine[1], 0, 64)
 	if err != nil {
-		fmt.Println("error when parsing code from District", err)
+		FileLog.Warn(
+			fmt.Sprintf("[seeding]> error when parsing city_code from District %d ", code),
+			err,
+		)
 	}
-	meta, err := NewMetaArea(lat, long)
-	if err != nil {
-		fmt.Println("error when creating meta attribute for district", err)
+	meta, errors := NewMetaArea(lat, long)
+	if len(errors) >= 1 {
+		for i := range errors {
+			logHeader := fmt.Sprintf("[seeding]> error when creating meta attribute for district %d ", code)
+			FileLog.Warn(logHeader, errors[i])
+		}
 	}
 	return &District{
 		Code:      code,
@@ -190,15 +198,18 @@ func NewVillage(csvLine []string) *Village {
 	long := csvLine[len(csvLine)-2]
 	code, err := strconv.ParseInt(csvLine[0], 10, 64)
 	if err != nil {
-		fmt.Println("error when parsing code from city", err)
+		FileLog.Warn("[seeding]> error when parsing code from city", err)
 	}
 	districtCode, err := strconv.ParseInt(csvLine[1], 0, 64)
 	if err != nil {
-		fmt.Println("error when parsing code from city", err)
+		FileLog.Warn("[seeding]> error when parsing code from city", err)
 	}
-	meta, err := NewMetaArea(lat, long, csvLine[len(csvLine)-1])
-	if err != nil {
-		fmt.Println("error when creating met attribute for city", err)
+	meta, errors := NewMetaArea(lat, long, csvLine[len(csvLine)-1])
+	if len(errors) >= 1 {
+		for i := range errors {
+			logHeader := fmt.Sprintf("[seeding]> error when creating meta attribute for district %d ", code)
+			FileLog.Warn(logHeader, errors[i])
+		}
 	}
 	return &Village{
 		Code:         code,
@@ -218,21 +229,22 @@ type MetaArea struct {
 
 const fallbackFloat = 0.0
 
-func NewMetaArea(params ...string) (meta *MetaArea, err error) {
+func NewMetaArea(params ...string) (*MetaArea, []error) {
 	latFloat, err := strconv.ParseFloat(params[0], 64)
+	var errors []error
 	if err != nil {
-		fmt.Println("failed to fetch float value in latitude string")
+		errors = append(errors, fmt.Errorf("failed to fetch float value in latitude string : %w", err))
 		latFloat = fallbackFloat
 	}
 	longFloat, err := strconv.ParseFloat(params[1], 64)
 	if err != nil {
-		fmt.Println("failed to fetch float value in longitude string")
+		errors = append(errors, fmt.Errorf("failed to fetch float value in longitude string : %w", err))
 		longFloat = fallbackFloat
 	}
 	if len(params) > 2 {
-		return &MetaArea{Lat: latFloat, Long: longFloat, Post: params[2]}, nil
+		return &MetaArea{Lat: latFloat, Long: longFloat, Post: params[2]}, errors
 	} else {
-		return &MetaArea{Lat: latFloat, Long: longFloat}, nil
+		return &MetaArea{Lat: latFloat, Long: longFloat}, errors
 	}
 }
 
@@ -279,7 +291,7 @@ func SeedingFromCsv(argument SeedingFromCsvArg) error {
 				placeholders = append(placeholders, "("+strings.Join(placeholder, ",")+")")
 				args = append(args, argument.GetPrependArgs(records[i:end][j])...)
 			}
-			fmt.Printf("Start bulk chunk inserting from row %d to %d\n", i, end)
+			FileLog.Info(fmt.Sprintf("[seeding]> Start bulk chunk inserting from row %d to %d ", i, end))
 			error := bulkInsert(argument.DB, args, placeholders, argument.BaseQuery)
 			if error != nil {
 				return fmt.Errorf("failed to bulk insert fetched rows : %w", error)
@@ -292,11 +304,95 @@ func SeedingFromCsv(argument SeedingFromCsvArg) error {
 			placeholders = append(placeholders, "("+strings.Join(placeholder, ",")+")")
 			args = append(args, argument.GetPrependArgs(records[i])...)
 		}
-		fmt.Println("Start bulk inserting...")
+		FileLog.Info("[seeding]> Start bulk inserting")
 		error := bulkInsert(argument.DB, args, placeholders, argument.BaseQuery)
 		if error != nil {
 			return fmt.Errorf("failed to bulk insert fetched rows : %w", error)
 		}
+	}
+	return nil
+}
+
+type SeedingTable int
+
+const (
+	ProvinceTable SeedingTable = iota
+	CityTable
+	DistrictTable
+	VillageTable
+)
+
+func Seeding(table SeedingTable, db *sql.DB) error {
+	switch table {
+	case ProvinceTable:
+		FileLog.Info("[seeding]> Start seeding province table")
+		ConsoleLog.Info("Seeding province table")
+		seedingArg := NewSeedingFromCsvArg(
+			db,
+			"csv/provinces.csv",
+			"provinces (code,name,meta,created_at,updated_at)",
+			5,
+			func(line []string) []any {
+				return NewProvince(line).toInsertArgs()
+			},
+		)
+		err := SeedingFromCsv(seedingArg)
+		return err
+	case CityTable:
+		FileLog.Info("[seeding]> Start seeding Cities table")
+		ConsoleLog.Info("Seeding Cities table")
+		seedingArg := NewSeedingFromCsvArg(
+			db,
+			"csv/cities.csv",
+			"cities (code,province_code,name,meta,created_at,updated_at)",
+			6,
+			func(line []string) []any {
+				return NewCity(line).toInsertArgs()
+			},
+		)
+		err := SeedingFromCsv(seedingArg)
+		return err
+	case DistrictTable:
+		FileLog.Info("[seeding]> Start seeding District table")
+		ConsoleLog.Info("Seeding District table")
+		seedingArg := NewSeedingFromCsvArg(
+			db,
+			"csv/districts.csv",
+			"districts (code,city_code,name,meta,created_at,updated_at)",
+			6,
+			func(line []string) []any {
+				return NewDistrict(line).toInsertArgs()
+			},
+		)
+		err := SeedingFromCsv(seedingArg)
+		return err
+	case VillageTable:
+		baseQuery := "villages (code,district_code,name,meta,created_at,updated_at)"
+		files, err := os.ReadDir("csv/villages")
+		if err != nil {
+			return fmt.Errorf("failed to list vilages dir : %w", err)
+		}
+		FileLog.Info("[seeding]> Starting to seeding villages table")
+		ConsoleLog.Info("Seeding Villages table")
+		for _, file := range files {
+			FileLog.Info(fmt.Sprintf("seed village file %s\n", file.Name()))
+			ConsoleLog.Info(fmt.Sprintf("seed village file %s\n", file.Name()))
+			seedingArg := NewSeedingFromCsvArg(
+				db,
+				"csv/villages/"+file.Name(),
+				baseQuery,
+				6,
+				func(line []string) []any {
+					return NewVillage(line).toInsertArgs()
+				},
+			)
+			fileSeedErr := SeedingFromCsv(seedingArg)
+			if fileSeedErr != nil {
+				FileLog.Error(fmt.Sprintf("failed to seed %s because : %s", file.Name(), fileSeedErr.Error()))
+			}
+		}
+	default:
+		FileLog.Info("[seeding]> Seeding completed")
 	}
 	return nil
 }

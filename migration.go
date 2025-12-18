@@ -1,5 +1,11 @@
 package main
 
+import (
+	"database/sql"
+	"fmt"
+	"strings"
+)
+
 func GetProvinceTableSchema() string {
 	return `CREATE TABLE provinces (
 			  id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,4 +74,25 @@ func GetDistrictTableIndexQuery() string {
 func GetCityTableIndexQuery() string {
 	return `CREATE INDEX idx_cities_province_code
   ON cities (province_code)`
+}
+
+func Migrating(db *sql.DB) error {
+	schemaStrings := []MigrationTable{
+		*NewMigrationTable("province", strings.TrimSpace(GetProvinceTableSchema())),
+		*NewMigrationTable("city", strings.TrimSpace(GetCityTableSchema())),
+		*NewMigrationTable("district", strings.TrimSpace(GetDistrictTableSchema())),
+		*NewMigrationTable("village", strings.TrimSpace(GetVillageTableSchema())),
+		*NewMigrationTable("cityIndex", strings.TrimSpace(GetCityTableIndexQuery())),
+		*NewMigrationTable("districtIndex", strings.TrimSpace(GetDistrictTableIndexQuery())),
+		*NewMigrationTable("villageIndex", strings.TrimSpace(GetVillageTableIndexQuery())),
+	}
+	for _, migrate := range schemaStrings {
+		FileLog.Info(fmt.Sprintf("executing %s table create query\n", migrate.Table))
+		_, err := db.Exec(migrate.Query)
+		if err != nil {
+			return err
+		}
+		ConsoleLog.Info(fmt.Sprintf("%s Table created\n", migrate.Table))
+	}
+	return nil
 }
