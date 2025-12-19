@@ -3,12 +3,13 @@ package main
 import (
 	"encoding/json"
 	"reflect"
+	"rettorio/indorea/internal/db"
 	"testing"
 )
 
 func TestPersonJSONMarshalUnmarshal(t *testing.T) {
 	// 2.931094803160483,97.48458404258515,23773
-	original := MetaArea{
+	original := db.MetaArea{
 		Lat:  2.931094803160483,
 		Long: 97.48458404258515,
 		Post: "23773",
@@ -21,7 +22,7 @@ func TestPersonJSONMarshalUnmarshal(t *testing.T) {
 	}
 
 	// Unmarshal
-	var decoded MetaArea
+	var decoded db.MetaArea
 	err = json.Unmarshal(data, &decoded)
 	if err != nil {
 		t.Fatalf("failed to unmarshal: %v", err)
