@@ -5,18 +5,16 @@ import (
 	"fmt"
 	"rettorio/indorea/internal/log"
 	"strconv"
-	"time"
 )
 
 type Province struct {
-	Code      int64
-	Name      string
-	Meta      MetaArea
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID   int64    `json:"id"`
+	Code int64    `json:"code"`
+	Name string   `json:"name"`
+	Meta MetaArea `json:"meta"`
 }
 
-func (p *Province) toInsertArgs() []any {
+func (p *Province) SpreadValues() []any {
 	metaString := "{}"
 	meta_enc, err := json.Marshal(p.Meta)
 	if err == nil {
@@ -28,8 +26,6 @@ func (p *Province) toInsertArgs() []any {
 		p.Code,
 		p.Name,
 		metaString,
-		p.CreatedAt,
-		p.UpdatedAt,
 	}
 }
 
@@ -48,24 +44,21 @@ func NewProvince(csvLine []string) *Province {
 		}
 	}
 	return &Province{
-		Code:      code,
-		Meta:      *meta,
-		Name:      csvLine[1],
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
+		Code: code,
+		Meta: *meta,
+		Name: csvLine[1],
 	}
 }
 
 type City struct {
-	Code         int64
-	ProvinceCode int64
-	Name         string
-	Meta         MetaArea
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
+	ID           int64    `json:"id"`
+	Code         int64    `json:"code"`
+	ProvinceCode int64    `json:"province_code"`
+	Name         string   `json:"name"`
+	Meta         MetaArea `json:"meta"`
 }
 
-func (c *City) toInsertArgs() []any {
+func (c *City) SpreadValues() []any {
 	metaString := "{}"
 	meta_enc, err := json.Marshal(c.Meta)
 	if err == nil {
@@ -76,8 +69,6 @@ func (c *City) toInsertArgs() []any {
 		c.ProvinceCode,
 		c.Name,
 		metaString,
-		c.CreatedAt,
-		c.UpdatedAt,
 	}
 }
 
@@ -104,21 +95,18 @@ func NewCity(csvLine []string) *City {
 		ProvinceCode: provCode,
 		Name:         csvLine[2],
 		Meta:         *meta,
-		CreatedAt:    time.Now(),
-		UpdatedAt:    time.Now(),
 	}
 }
 
 type District struct {
-	Code      int64
-	CityCode  int64
-	Name      string
-	Meta      MetaArea
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID       int64    `json:"id"`
+	Code     int64    `json:"code"`
+	CityCode int64    `json:"city_code"`
+	Name     string   `json:"name"`
+	Meta     MetaArea `json:"meta"`
 }
 
-func (d *District) toInsertArgs() []any {
+func (d *District) SpreadValues() []any {
 	metaString := "{}"
 	meta_enc, err := json.Marshal(d.Meta)
 	if err == nil {
@@ -129,8 +117,6 @@ func (d *District) toInsertArgs() []any {
 		d.CityCode,
 		d.Name,
 		metaString,
-		d.CreatedAt,
-		d.UpdatedAt,
 	}
 }
 
@@ -156,25 +142,22 @@ func NewDistrict(csvLine []string) *District {
 		}
 	}
 	return &District{
-		Code:      code,
-		CityCode:  cityCode,
-		Name:      csvLine[2],
-		Meta:      *meta,
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
+		Code:     code,
+		CityCode: cityCode,
+		Name:     csvLine[2],
+		Meta:     *meta,
 	}
 }
 
 type Village struct {
-	Code         int64
-	DistrictCode int64
-	Name         string
-	Meta         MetaArea
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
+	ID           int64    `json:"id"`
+	Code         int64    `json:"code"`
+	DistrictCode int64    `json:"district_code"`
+	Name         string   `json:"name"`
+	Meta         MetaArea `json:"meta"`
 }
 
-func (v *Village) toInsertArgs() []any {
+func (v *Village) SpreadValues() []any {
 	metaString := "{}"
 	meta_enc, err := json.Marshal(v.Meta)
 	if err == nil {
@@ -185,8 +168,6 @@ func (v *Village) toInsertArgs() []any {
 		v.DistrictCode,
 		v.Name,
 		metaString,
-		v.CreatedAt,
-		v.UpdatedAt,
 	}
 }
 
@@ -213,8 +194,6 @@ func NewVillage(csvLine []string) *Village {
 		DistrictCode: districtCode,
 		Name:         csvLine[2],
 		Meta:         *meta,
-		CreatedAt:    time.Now(),
-		UpdatedAt:    time.Now(),
 	}
 }
 

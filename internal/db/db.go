@@ -12,19 +12,13 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-var dbFile = "database/app.db"
-
-func Connect() (*sql.DB, error) {
-	file, err := os.OpenFile(dbFile, os.O_CREATE|os.O_EXCL, 0644)
-	if err != nil {
-		if os.IsExist(err) {
-			log.FileLog.Info("[init_db]> database/app.db is created trying to connect..")
-		} else {
-			return nil, err
-		}
+func Connect(dbPath string) (*sql.DB, error) {
+	file, err := os.OpenFile(dbPath, os.O_CREATE|os.O_EXCL, 0644)
+	if err != nil && !os.IsExist(err) {
+		return nil, err
 	}
 	file.Close()
-	tdb, err := sql.Open("libsql", "file:"+dbFile)
+	tdb, err := sql.Open("libsql", "file:"+dbPath)
 	if err != nil {
 		log.FileLog.Error("[init_db]> failed to connect to database ", err)
 		return nil, err
@@ -38,17 +32,18 @@ func Migrate(db *sql.DB) error {
 		*NewMigrationTable("city", strings.TrimSpace(GetCityTableSchema())),
 		*NewMigrationTable("district", strings.TrimSpace(GetDistrictTableSchema())),
 		*NewMigrationTable("village", strings.TrimSpace(GetVillageTableSchema())),
+		*NewMigrationTable("provinceIndex", strings.TrimSpace(GetProvinceTableIndexQuery())),
 		*NewMigrationTable("cityIndex", strings.TrimSpace(GetCityTableIndexQuery())),
 		*NewMigrationTable("districtIndex", strings.TrimSpace(GetDistrictTableIndexQuery())),
 		*NewMigrationTable("villageIndex", strings.TrimSpace(GetVillageTableIndexQuery())),
 	}
 	for _, migrate := range schemaStrings {
-		log.FileLog.Info(fmt.Sprintf("executing %s table create query\n", migrate.Table))
+		log.FileLog.Info(fmt.Sprintf("executing %s query\n", migrate.Table))
 		_, err := db.Exec(migrate.Query)
 		if err != nil {
 			return err
 		}
-		log.ConsoleLog.Info(fmt.Sprintf("%s Table created\n", migrate.Table))
+		log.ConsoleLog.Info(fmt.Sprintf("%s Query Executed\n", migrate.Table))
 	}
 	return nil
 }
@@ -64,7 +59,7 @@ func Seeding(table SeedingTable, db *sql.DB) error {
 			"provinces (code,name,meta,created_at,updated_at)",
 			5,
 			func(line []string) []any {
-				return NewProvince(line).toInsertArgs()
+				return NewProvince(line).SpreadValues()
 			},
 		)
 		err := SeedingFromCsv(seedingArg)
@@ -78,7 +73,7 @@ func Seeding(table SeedingTable, db *sql.DB) error {
 			"cities (code,province_code,name,meta,created_at,updated_at)",
 			6,
 			func(line []string) []any {
-				return NewCity(line).toInsertArgs()
+				return NewCity(line).SpreadValues()
 			},
 		)
 		err := SeedingFromCsv(seedingArg)
@@ -92,7 +87,7 @@ func Seeding(table SeedingTable, db *sql.DB) error {
 			"districts (code,city_code,name,meta,created_at,updated_at)",
 			6,
 			func(line []string) []any {
-				return NewDistrict(line).toInsertArgs()
+				return NewDistrict(line).SpreadValues()
 			},
 		)
 		err := SeedingFromCsv(seedingArg)
@@ -114,7 +109,7 @@ func Seeding(table SeedingTable, db *sql.DB) error {
 				baseQuery,
 				6,
 				func(line []string) []any {
-					return NewVillage(line).toInsertArgs()
+					return NewVillage(line).SpreadValues()
 				},
 			)
 			fileSeedErr := SeedingFromCsv(seedingArg)
