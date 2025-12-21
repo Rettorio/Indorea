@@ -3,13 +3,16 @@ package app
 
 import (
 	"fmt"
+	"net/http"
 	"rettorio/indorea/internal/db"
 	"rettorio/indorea/internal/log"
+
+	"github.com/go-chi/chi/v5"
 )
 
 func RunSeeding() error {
 	log.InitLogger()
-	appDb, err := db.Connect()
+	appDb, err := db.Connect("database/app.db")
 	if err != nil {
 		return fmt.Errorf("cannot initiate database: %w", err)
 	}
@@ -47,7 +50,7 @@ func RunMigrating() error {
 	if err != nil {
 		return err
 	}
-	appDb, err := db.Connect()
+	appDb, err := db.Connect("database/app.db")
 	if err != nil {
 		return fmt.Errorf("cannot initiate database: %w", err)
 	}
@@ -60,6 +63,19 @@ func RunMigrating() error {
 	return nil
 }
 
-func RunService() {
-	log.ConsoleLog.Info("TODO : Implement Api Service")
+func RunService() error {
+	// log.ConsoleLog.Info("TODO : Implement Api Service")
+	// 	appDb, err := db.Connect("database/app.db")
+	appDb, err := db.Connect("database/app.db")
+	if err != nil {
+		return fmt.Errorf("cannot initiate database: %w", err)
+	}
+	handler := NewHttpHandler(appDb)
+	r := chi.NewRouter()
+	r.Get("/api/province", handler.ProvinceHandler)
+	err = http.ListenAndServe(":3000", r)
+	if err != nil {
+		return err
+	}
+	return nil
 }

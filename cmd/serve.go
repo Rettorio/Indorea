@@ -14,8 +14,11 @@ var serveCmd = &cobra.Command{
 	Use:   "serve",
 	Short: "Command to start api service",
 	Long:  `Start the api service, you could choose platform between http or protobuf.`,
-	Run: func(cmd *cobra.Command, args []string) {
-		app.RunService()
+	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := app.RunService(); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
