@@ -56,8 +56,8 @@ func Seeding(table SeedingTable, db *sql.DB) error {
 		seedingArg := NewSeedingFromCsvArg(
 			db,
 			"csv/provinces.csv",
-			"provinces (code,name,meta,created_at,updated_at)",
-			5,
+			"provinces (code,name,meta)",
+			3,
 			func(line []string) []any {
 				return NewProvince(line).SpreadValues()
 			},
@@ -70,8 +70,8 @@ func Seeding(table SeedingTable, db *sql.DB) error {
 		seedingArg := NewSeedingFromCsvArg(
 			db,
 			"csv/cities.csv",
-			"cities (code,province_code,name,meta,created_at,updated_at)",
-			6,
+			"cities (code,province_code,name,meta)",
+			4,
 			func(line []string) []any {
 				return NewCity(line).SpreadValues()
 			},
@@ -84,8 +84,8 @@ func Seeding(table SeedingTable, db *sql.DB) error {
 		seedingArg := NewSeedingFromCsvArg(
 			db,
 			"csv/districts.csv",
-			"districts (code,city_code,name,meta,created_at,updated_at)",
-			6,
+			"districts (code,city_code,name,meta)",
+			4,
 			func(line []string) []any {
 				return NewDistrict(line).SpreadValues()
 			},
@@ -93,7 +93,7 @@ func Seeding(table SeedingTable, db *sql.DB) error {
 		err := SeedingFromCsv(seedingArg)
 		return err
 	case VillageTable:
-		baseQuery := "villages (code,district_code,name,meta,created_at,updated_at)"
+		baseQuery := "villages (code,district_code,name,meta)"
 		files, err := os.ReadDir("csv/villages")
 		if err != nil {
 			return fmt.Errorf("failed to list vilages dir : %w", err)
@@ -107,7 +107,7 @@ func Seeding(table SeedingTable, db *sql.DB) error {
 				db,
 				"csv/villages/"+file.Name(),
 				baseQuery,
-				6,
+				4,
 				func(line []string) []any {
 					return NewVillage(line).SpreadValues()
 				},
