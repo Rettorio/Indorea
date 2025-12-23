@@ -15,7 +15,7 @@ func TestGetCity(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(10, "", "", "", "")
+	filter := request.NewCityFilter(10, "", "", "", "", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Failed to get City result : %v", err)
@@ -37,7 +37,7 @@ func TestGetCitySize20(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(20, "", "", "", "")
+	filter := request.NewCityFilter(20, "", "", "", "", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Failed to get City result : %v", err)
@@ -59,7 +59,7 @@ func TestGetCityPagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(20, "", "", "", "")
+	filter := request.NewCityFilter(20, "", "", "", "", false)
 	_, meta, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Failed to get City result : %v", err)
@@ -75,7 +75,7 @@ func TestGetCityWithCursorPagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(10, "1225", "", "", "")
+	filter := request.NewCityFilter(10, "1225", "", "", "", false)
 	expectedMeta := request.NewPagination(
 		"1302",
 		10,
@@ -104,7 +104,7 @@ func TestGetCityByCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(1, "", "", "1302", "")
+	filter := request.NewCityFilter(1, "", "", "1302", "", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -123,7 +123,7 @@ func TestGetCityByCode2(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(1, "", "", "1310", "")
+	filter := request.NewCityFilter(1, "", "", "1310", "", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -142,7 +142,7 @@ func testGetCityByUnknownCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(10, "", "", "2420840", "")
+	filter := request.NewCityFilter(10, "", "", "2420840", "", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -158,7 +158,7 @@ func TestGetCityByName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(10, "", "muna", "", "")
+	filter := request.NewCityFilter(10, "", "muna", "", "", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -177,7 +177,7 @@ func TestGetCityByUnknownName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(10, "", "NEWYORK CITY", "", "")
+	filter := request.NewCityFilter(10, "", "NEWYORK CITY", "", "", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -193,7 +193,7 @@ func TestGetCityByProvince(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(20, "", "", "", "74")
+	filter := request.NewCityFilter(20, "", "", "", "74", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -212,7 +212,7 @@ func TestGetCityByProvince2(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(10, "", "", "", "81")
+	filter := request.NewCityFilter(10, "", "", "", "81", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -231,7 +231,7 @@ func TestGetCityByUnknownProvince(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(10, "", "", "", "50")
+	filter := request.NewCityFilter(10, "", "", "", "50", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -247,7 +247,7 @@ func TestGetCityByUnknownProvince2(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewCityFilter(10, "", "", "", "80")
+	filter := request.NewCityFilter(10, "", "", "", "80", false)
 	p, _, err := repo.GetCities(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)

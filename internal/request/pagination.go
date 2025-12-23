@@ -14,7 +14,9 @@ type Pagination struct {
 }
 
 func (p *Pagination) ShipCursor() {
-	p.Next = EncodeCursor(p.Next, []byte(TempSecret))
+	if p.Next != "" {
+		p.Next = EncodeCursor(p.Next, []byte(TempSecret))
+	}
 }
 
 func NewPagination(Next string, Limit int, HasMore bool) *Pagination {

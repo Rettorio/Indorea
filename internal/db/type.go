@@ -8,10 +8,10 @@ import (
 )
 
 type Province struct {
-	ID   int64    `json:"id"`
-	Code int64    `json:"code"`
-	Name string   `json:"name"`
-	Meta MetaArea `json:"meta"`
+	ID   int64     `json:"id"`
+	Code int64     `json:"code"`
+	Name string    `json:"name"`
+	Meta *MetaArea `json:"meta,omitempty"`
 }
 
 func (p *Province) SpreadValues() []any {
@@ -45,17 +45,17 @@ func NewProvince(csvLine []string) *Province {
 	}
 	return &Province{
 		Code: code,
-		Meta: *meta,
+		Meta: meta,
 		Name: csvLine[1],
 	}
 }
 
 type City struct {
-	ID           int64    `json:"id"`
-	Code         int64    `json:"code"`
-	ProvinceCode int64    `json:"province_code"`
-	Name         string   `json:"name"`
-	Meta         MetaArea `json:"meta"`
+	ID           int64     `json:"id"`
+	Code         int64     `json:"code"`
+	ProvinceCode int64     `json:"province_code"`
+	Name         string    `json:"name"`
+	Meta         *MetaArea `json:"meta,omitempty"`
 }
 
 func (c *City) SpreadValues() []any {
@@ -94,16 +94,16 @@ func NewCity(csvLine []string) *City {
 		Code:         code,
 		ProvinceCode: provCode,
 		Name:         csvLine[2],
-		Meta:         *meta,
+		Meta:         meta,
 	}
 }
 
 type District struct {
-	ID       int64    `json:"id"`
-	Code     int64    `json:"code"`
-	CityCode int64    `json:"city_code"`
-	Name     string   `json:"name"`
-	Meta     MetaArea `json:"meta"`
+	ID       int64     `json:"id"`
+	Code     int64     `json:"code"`
+	CityCode int64     `json:"city_code"`
+	Name     string    `json:"name"`
+	Meta     *MetaArea `json:"meta,omitempty"`
 }
 
 func (d *District) SpreadValues() []any {
@@ -145,16 +145,16 @@ func NewDistrict(csvLine []string) *District {
 		Code:     code,
 		CityCode: cityCode,
 		Name:     csvLine[2],
-		Meta:     *meta,
+		Meta:     meta,
 	}
 }
 
 type Village struct {
-	ID           int64    `json:"id"`
-	Code         int64    `json:"code"`
-	DistrictCode int64    `json:"district_code"`
-	Name         string   `json:"name"`
-	Meta         MetaArea `json:"meta"`
+	ID           int64     `json:"id"`
+	Code         int64     `json:"code"`
+	DistrictCode int64     `json:"district_code"`
+	Name         string    `json:"name"`
+	Meta         *MetaArea `json:"meta,omitempty"`
 }
 
 func (v *Village) SpreadValues() []any {
@@ -193,7 +193,7 @@ func NewVillage(csvLine []string) *Village {
 		Code:         code,
 		DistrictCode: districtCode,
 		Name:         csvLine[2],
-		Meta:         *meta,
+		Meta:         meta,
 	}
 }
 
@@ -204,6 +204,15 @@ type MetaArea struct {
 }
 
 const fallbackFloat = 0.0
+
+func NewMetaAreaFromJson(metastring string) (*MetaArea, error) {
+	var meta MetaArea
+	err := json.Unmarshal([]byte(metastring), &meta)
+	if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
 
 func NewMetaArea(params ...string) (*MetaArea, []error) {
 	latFloat, err := strconv.ParseFloat(params[0], 64)

@@ -15,7 +15,7 @@ func TestGetProvince(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewProvinceFilter(10, "", "", "")
+	filter := request.NewProvinceFilter(10, "", "", "", false)
 	p, _, err := repo.GetProvinces(filter)
 	if err != nil {
 		t.Fatalf("Failed to get province result : %v", err)
@@ -37,7 +37,7 @@ func TestGetProvinceSize20(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewProvinceFilter(20, "", "", "")
+	filter := request.NewProvinceFilter(20, "", "", "", false)
 	p, _, err := repo.GetProvinces(filter)
 	if err != nil {
 		t.Fatalf("Failed to get province result : %v", err)
@@ -59,7 +59,7 @@ func TestGetProvincePagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewProvinceFilter(20, "", "", "")
+	filter := request.NewProvinceFilter(20, "", "", "", false)
 	_, meta, err := repo.GetProvinces(filter)
 	if err != nil {
 		t.Fatalf("Failed to get province result : %v", err)
@@ -75,7 +75,7 @@ func TestGetProvinceWithCursorPagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewProvinceFilter(10, "63", "", "")
+	filter := request.NewProvinceFilter(10, "63", "", "", false)
 	expectedMeta := request.NewPagination(
 		"82",
 		10,
@@ -104,7 +104,7 @@ func TestGetProvinceByCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewProvinceFilter(1, "", "", "63")
+	filter := request.NewProvinceFilter(1, "", "", "63", false)
 	p, _, err := repo.GetProvinces(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -123,7 +123,7 @@ func TestGetProvinceByCode2(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewProvinceFilter(1, "", "", "96")
+	filter := request.NewProvinceFilter(1, "", "", "96", false)
 	p, _, err := repo.GetProvinces(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -142,7 +142,7 @@ func testGetProvinceByUnknownCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewProvinceFilter(10, "", "", "2420840")
+	filter := request.NewProvinceFilter(10, "", "", "2420840", false)
 	p, _, err := repo.GetProvinces(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -158,7 +158,7 @@ func TestGetProvinceByName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewProvinceFilter(10, "", "PAPUA", "")
+	filter := request.NewProvinceFilter(10, "", "PAPUA", "", false)
 	p, _, err := repo.GetProvinces(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -177,7 +177,7 @@ func TestGetProvinceByUnknownName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewProvinceFilter(10, "", "WASHINGTON DC", "")
+	filter := request.NewProvinceFilter(10, "", "WASHINGTON DC", "", false)
 	p, _, err := repo.GetProvinces(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)

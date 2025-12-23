@@ -15,7 +15,7 @@ func TestGetVillages(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(50, "", "", "", "")
+	filter := request.NewVillageFilter(50, "", "", "", "", false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Failed to get Village result : %v", err)
@@ -37,7 +37,7 @@ func TestGetVillagesSize100(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(100, "", "", "", "")
+	filter := request.NewVillageFilter(100, "", "", "", "", false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Failed to get Village result : %v", err)
@@ -59,7 +59,7 @@ func TestGetVillagesPagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(50, "", "", "", "")
+	filter := request.NewVillageFilter(50, "", "", "", "", false)
 	_, meta, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Failed to get Village result : %v", err)
@@ -75,7 +75,7 @@ func TestGetVillagesWithCursorPagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(50, "1101142002", "", "", "")
+	filter := request.NewVillageFilter(50, "1101142002", "", "", "", false)
 	expectedMeta := request.NewPagination(
 		"1102012011",
 		50,
@@ -104,7 +104,7 @@ func TestGetVillagesByCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(1, "", "", "1102012011", "")
+	filter := request.NewVillageFilter(1, "", "", "1102012011", "", false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -123,7 +123,7 @@ func TestGetVillagesByCode2(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(1, "", "", "1104022013", "")
+	filter := request.NewVillageFilter(1, "", "", "1104022013", "", false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -142,7 +142,7 @@ func testGetVillagesByUnknownCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(50, "", "", "140208111", "")
+	filter := request.NewVillageFilter(50, "", "", "140208111", "", false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -158,7 +158,7 @@ func TestGetVillagesByName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(50, "", "TANAH MERAH", "", "")
+	filter := request.NewVillageFilter(50, "", "TANAH MERAH", "", "", false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -177,7 +177,7 @@ func TestGetVillagesByUnknownName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(50, "", "Detroit", "", "")
+	filter := request.NewVillageFilter(50, "", "Detroit", "", "", false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -193,9 +193,9 @@ func TestGetVillagesByDistrict(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	cityCode := "352613"
+	districtCode := "352613"
 	expectedLength := 23
-	filter := request.NewVillageFilter(50, "", "", "", cityCode)
+	filter := request.NewVillageFilter(50, "", "", "", districtCode, false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -204,7 +204,7 @@ func TestGetVillagesByDistrict(t *testing.T) {
 		t.Fatal("Test failed the province code is valid there for results is expected")
 	}
 	if len(p) != expectedLength {
-		t.Errorf("Test failed there suposesd to be %d Village with city_code = %s on its name, we got %d", expectedLength, cityCode, len(p))
+		t.Errorf("Test failed there suposesd to be %d Village with city_code = %s on its name, we got %d", expectedLength, districtCode, len(p))
 	}
 }
 
@@ -214,9 +214,9 @@ func TestGetVillagesByDistrict2(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	cityCode := "120707"
+	districtCode := "120707"
 	expectedLength := 17
-	filter := request.NewVillageFilter(50, "", "", "", cityCode)
+	filter := request.NewVillageFilter(50, "", "", "", districtCode, false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -225,7 +225,7 @@ func TestGetVillagesByDistrict2(t *testing.T) {
 		t.Fatal("Test failed the province code is valid there for results is expected")
 	}
 	if len(p) != expectedLength {
-		t.Errorf("Test failed there suposesd to be %d Village with city_code = %s on its name, we got %d", expectedLength, cityCode, len(p))
+		t.Errorf("Test failed there suposesd to be %d Village with city_code = %s on its name, we got %d", expectedLength, districtCode, len(p))
 	}
 }
 
@@ -235,9 +235,9 @@ func TestGetVillagesByUnknownDistrict(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	cityCode := "70001"
+	districtCode := "70001"
 	expectedLength := 0
-	filter := request.NewVillageFilter(50, "", "", "", cityCode)
+	filter := request.NewVillageFilter(50, "", "", "", districtCode, false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -253,9 +253,9 @@ func TestGetVillagesByUnknownDistrict2(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	cityCode := "80001"
+	districtCode := "80001"
 	expectedLength := 0
-	filter := request.NewVillageFilter(50, "", "", "", cityCode)
+	filter := request.NewVillageFilter(50, "", "", "", districtCode, false)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)

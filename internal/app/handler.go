@@ -27,7 +27,6 @@ func (h *HttpHandler) ProvinceHandler(w http.ResponseWriter, r *http.Request) {
 	if p == nil {
 		p = []db.Province{}
 	}
-	pagination.ShipCursor()
 	httpResp := NewResponse(p, pagination)
 	resInJson, err := json.Marshal(httpResp)
 	if err != nil {
@@ -48,7 +47,6 @@ func (h *HttpHandler) CityHanlder(w http.ResponseWriter, r *http.Request) {
 	if p == nil {
 		p = []db.City{}
 	}
-	pagination.ShipCursor()
 	httpResp := NewResponse(p, pagination)
 	resInJson, err := json.Marshal(httpResp)
 	if err != nil {
@@ -69,7 +67,6 @@ func (h *HttpHandler) DistrictHanlder(w http.ResponseWriter, r *http.Request) {
 	if p == nil {
 		p = []db.District{}
 	}
-	pagination.ShipCursor()
 	httpResp := NewResponse(p, pagination)
 	resInJson, err := json.Marshal(httpResp)
 	if err != nil {
@@ -90,7 +87,6 @@ func (h *HttpHandler) VillageHanlder(w http.ResponseWriter, r *http.Request) {
 	if p == nil {
 		p = []db.Village{}
 	}
-	pagination.ShipCursor()
 	httpResp := NewResponse(p, pagination)
 	resInJson, err := json.Marshal(httpResp)
 	if err != nil {
@@ -107,5 +103,6 @@ type HttpResponse[T any] struct {
 }
 
 func NewResponse[T any](data T, meta *request.Pagination) HttpResponse[T] {
+	meta.ShipCursor()
 	return HttpResponse[T]{Data: data, Meta: meta}
 }

@@ -26,7 +26,11 @@ func NewRepository(DB *sql.DB) *Repository {
 }
 
 func (r *Repository) GetProvinces(filter *request.ProvinceFilter) ([]db.Province, *request.Pagination, error) {
-	baseQuery := "SELECT id,code,name FROM provinces"
+	baseQuery := "SELECT id,code,name"
+	if filter.WithMetaData {
+		baseQuery += ",meta"
+	}
+	baseQuery += " FROM provinces"
 	var (
 		conditions []string
 		args       []any
@@ -62,8 +66,18 @@ func (r *Repository) GetProvinces(filter *request.ProvinceFilter) ([]db.Province
 	}
 	for rows.Next() {
 		var p db.Province
-		if err := rows.Scan(&p.ID, &p.Code, &p.Name); err != nil {
-			return nil, &pagination, err
+		if filter.WithMetaData {
+			var metadata string
+			if err := rows.Scan(&p.ID, &p.Code, &p.Name, &metadata); err != nil {
+				return nil, &pagination, err
+			}
+			metaArea, _ := db.NewMetaAreaFromJson(metadata)
+			p.Meta = metaArea
+		} else {
+			if err := rows.Scan(&p.ID, &p.Code, &p.Name); err != nil {
+				return nil, &pagination, err
+
+			}
 		}
 		provinces = append(provinces, p)
 	}
@@ -83,7 +97,11 @@ func (r *Repository) GetProvinces(filter *request.ProvinceFilter) ([]db.Province
 }
 
 func (r *Repository) GetCities(filter *request.CityFilter) ([]db.City, *request.Pagination, error) {
-	baseQuery := "SELECT id,code,province_code,name FROM cities"
+	baseQuery := "SELECT id,code,province_code,name"
+	if filter.WithMetaData {
+		baseQuery += ",meta"
+	}
+	baseQuery += " FROM cities"
 	var (
 		conditions []string
 		args       []any
@@ -121,7 +139,18 @@ func (r *Repository) GetCities(filter *request.CityFilter) ([]db.City, *request.
 	var cities []db.City
 	for rows.Next() {
 		var c db.City
-		rows.Scan(&c.ID, &c.Code, &c.ProvinceCode, &c.Name)
+		if filter.WithMetaData {
+			var metadata string
+			if err := rows.Scan(&c.ID, &c.Code, &c.ProvinceCode, &c.Name, &metadata); err != nil {
+				return nil, &pagination, err
+			}
+			metaArea, _ := db.NewMetaAreaFromJson(metadata)
+			c.Meta = metaArea
+		} else {
+			if err := rows.Scan(&c.ID, &c.Code, &c.ProvinceCode); err != nil {
+				return nil, &pagination, err
+			}
+		}
 		cities = append(cities, c)
 	}
 	pagination.Limit = filter.Size
@@ -138,7 +167,11 @@ func (r *Repository) GetCities(filter *request.CityFilter) ([]db.City, *request.
 }
 
 func (r *Repository) GetDistricts(filter *request.DistrictFilter) ([]db.District, *request.Pagination, error) {
-	baseQuery := "SELECT id,code,city_code,name FROM districts"
+	baseQuery := "SELECT id,code,city_code,name"
+	if filter.WithMetaData {
+		baseQuery += ",meta"
+	}
+	baseQuery += " FROM districts"
 	var (
 		conditions []string
 		args       []any
@@ -175,7 +208,18 @@ func (r *Repository) GetDistricts(filter *request.DistrictFilter) ([]db.District
 	var districts []db.District
 	for rows.Next() {
 		var d db.District
-		rows.Scan(&d.ID, &d.Code, &d.CityCode, &d.Name)
+		if filter.WithMetaData {
+			var metadata string
+			if err := rows.Scan(&d.ID, &d.Code, &d.CityCode, &d.Name, &metadata); err != nil {
+				return nil, &pagination, err
+			}
+			metaArea, _ := db.NewMetaAreaFromJson(metadata)
+			d.Meta = metaArea
+		} else {
+			if err := rows.Scan(&d.ID, &d.Code, &d.CityCode, &d.Name); err != nil {
+				return nil, &pagination, err
+			}
+		}
 		districts = append(districts, d)
 	}
 	if len(districts) > 0 {
@@ -191,7 +235,11 @@ func (r *Repository) GetDistricts(filter *request.DistrictFilter) ([]db.District
 }
 
 func (r *Repository) GetVillages(filter *request.VillageFilter) ([]db.Village, *request.Pagination, error) {
-	baseQuery := "SELECT id,code,district_code,name FROM villages"
+	baseQuery := "SELECT id,code,district_code,name"
+	if filter.WithMetaData {
+		baseQuery += ",meta"
+	}
+	baseQuery += " FROM villages"
 	var (
 		conditions []string
 		args       []any
@@ -228,7 +276,19 @@ func (r *Repository) GetVillages(filter *request.VillageFilter) ([]db.Village, *
 	var villages []db.Village
 	for rows.Next() {
 		var v db.Village
-		rows.Scan(&v.ID, &v.Code, &v.DistrictCode, &v.Name)
+		// rows.Scan(&v.ID, &v.Code, &v.DistrictCode, &v.Name)
+		if filter.WithMetaData {
+			var metadata string
+			if err := rows.Scan(&v.ID, &v.Code, &v.DistrictCode, &v.Name, &metadata); err != nil {
+				return nil, &pagination, err
+			}
+			metaArea, _ := db.NewMetaAreaFromJson(metadata)
+			v.Meta = metaArea
+		} else {
+			if err := rows.Scan(&v.ID, &v.Code, &v.DistrictCode, &v.Name); err != nil {
+				return nil, &pagination, err
+			}
+		}
 		villages = append(villages, v)
 	}
 	if len(villages) > 0 {
