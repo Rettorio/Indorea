@@ -73,6 +73,9 @@ func RunService() error {
 	handler := NewHttpHandler(appDb)
 	r := chi.NewRouter()
 	r.Get("/api/province", handler.ProvinceHandler)
+	r.Get("/api/city", handler.CityHanlder)
+	r.Get("/api/district", handler.DistrictHanlder)
+	r.Get("/api/village", handler.VillageHanlder)
 	err = http.ListenAndServe(":3000", r)
 	if err != nil {
 		return err

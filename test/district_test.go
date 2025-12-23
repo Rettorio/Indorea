@@ -15,8 +15,8 @@ func TestGetDistrict(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewDistrictFilter(0, 10, "", "", "", "")
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(10, "", "", "", "")
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Failed to get District result : %v", err)
 	}
@@ -37,8 +37,8 @@ func TestGetDistrictSize20(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewDistrictFilter(0, 20, "", "", "", "")
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(20, "", "", "", "")
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Failed to get District result : %v", err)
 	}
@@ -59,19 +59,13 @@ func TestGetDistrictPagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewDistrictFilter(2, 20, "", "", "", "")
-	_, meta, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(20, "", "", "", "")
+	_, meta, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Failed to get District result : %v", err)
 	}
-	if meta.Page != 2 {
-		t.Errorf("Test failed meta attribute current page is 2 not %d", meta.Page)
-	}
-	if meta.PageSize != 20 {
-		t.Errorf("Test failed meta attribute page size is 20 not %d", meta.PageSize)
-	}
-	if meta.TotalPage != 365 {
-		t.Errorf("Test failed total page for 20 size is 365 not %d", meta.TotalPage)
+	if meta.Limit != 20 {
+		t.Errorf("Test failed meta attribute page size is 20 not %d", meta.Limit)
 	}
 }
 
@@ -81,14 +75,13 @@ func TestGetDistrictWithCursorPagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewDistrictFilter(0, 20, "110110", "", "", "")
-	expectedMeta := repository.MetaEndpoint{
-		TotalPage: 365,
-		PageSize:  20,
-		LastArea:  repository.EncodeCursor("110212", []byte(repository.TempSecret)),
-		Page:      0,
-	}
-	_, meta, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(20, "110110", "", "", "")
+	expectedMeta := request.NewPagination(
+		"110212",
+		20,
+		true,
+	)
+	_, meta, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}
@@ -111,8 +104,8 @@ func TestGetDistrictByCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewDistrictFilter(0, 1, "", "", "110202", "")
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(1, "", "", "110202", "")
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}
@@ -130,8 +123,8 @@ func TestGetDistrictByCode2(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewDistrictFilter(0, 1, "", "", "140204", "")
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(1, "", "", "140204", "")
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}
@@ -149,8 +142,8 @@ func testGetDistrictByUnknownCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewDistrictFilter(0, 10, "", "", "140208111", "")
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(10, "", "", "140208111", "")
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}
@@ -165,8 +158,8 @@ func TestGetDistrictByName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewDistrictFilter(0, 10, "", "SINGKAWANG", "", "")
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(10, "", "SINGKAWANG", "", "")
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}
@@ -184,8 +177,8 @@ func TestGetDistrictByUnknownName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewDistrictFilter(0, 10, "", "Detroit", "", "")
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(10, "", "Detroit", "", "")
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}
@@ -202,8 +195,8 @@ func TestGetDistrictByCity(t *testing.T) {
 	repo := repository.NewRepository(db)
 	cityCode := "6172"
 	expectedLength := 5
-	filter := request.NewDistrictFilter(0, 10, "", "", "", cityCode)
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(10, "", "", "", cityCode)
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}
@@ -223,8 +216,8 @@ func TestGetDistrictByCity2(t *testing.T) {
 	repo := repository.NewRepository(db)
 	cityCode := "3204"
 	expectedLength := 20
-	filter := request.NewDistrictFilter(0, 20, "", "", "", cityCode)
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(20, "", "", "", cityCode)
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}
@@ -244,8 +237,8 @@ func TestGetDistrictByUnknownCity(t *testing.T) {
 	repo := repository.NewRepository(db)
 	cityCode := "70001"
 	expectedLength := 0
-	filter := request.NewDistrictFilter(0, 10, "", "", "", cityCode)
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(10, "", "", "", cityCode)
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}
@@ -262,8 +255,8 @@ func TestGetDistrictByUnknownCity2(t *testing.T) {
 	repo := repository.NewRepository(db)
 	cityCode := "80001"
 	expectedLength := 0
-	filter := request.NewDistrictFilter(0, 10, "", "", "", cityCode)
-	p, _, err := repo.GetDistrict(filter)
+	filter := request.NewDistrictFilter(10, "", "", "", cityCode)
+	p, _, err := repo.GetDistricts(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
 	}

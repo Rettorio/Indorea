@@ -1,4 +1,4 @@
-package repository
+package request
 
 import (
 	"bytes"
@@ -6,6 +6,22 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 )
+
+type Pagination struct {
+	Next    string `json:"next"`
+	Limit   int    `json:"limit"`
+	HasMore bool   `json:"has_more"`
+}
+
+func (p *Pagination) ShipCursor() {
+	p.Next = EncodeCursor(p.Next, []byte(TempSecret))
+}
+
+func NewPagination(Next string, Limit int, HasMore bool) *Pagination {
+	return &Pagination{Next, Limit, HasMore}
+}
+
+var TempSecret = "TEMPORARY_SECRET"
 
 func EncodeCursor(code string, secret []byte) string {
 	h := hmac.New(sha256.New, secret)

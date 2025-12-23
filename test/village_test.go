@@ -15,7 +15,7 @@ func TestGetVillages(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(0, 50, "", "", "", "")
+	filter := request.NewVillageFilter(50, "", "", "", "")
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Failed to get Village result : %v", err)
@@ -37,7 +37,7 @@ func TestGetVillagesSize100(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(0, 100, "", "", "", "")
+	filter := request.NewVillageFilter(100, "", "", "", "")
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Failed to get Village result : %v", err)
@@ -59,19 +59,13 @@ func TestGetVillagesPagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(2, 50, "", "", "", "")
+	filter := request.NewVillageFilter(50, "", "", "", "")
 	_, meta, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Failed to get Village result : %v", err)
 	}
-	if meta.Page != 2 {
-		t.Errorf("Test failed meta attribute current page is 2 not %d", meta.Page)
-	}
-	if meta.PageSize != 50 {
-		t.Errorf("Test failed meta attribute page size is 50 not %d", meta.PageSize)
-	}
-	if meta.TotalPage != 1676 {
-		t.Errorf("Test failed total page for 50 size is 1676 not %d", meta.TotalPage)
+	if meta.Limit != 50 {
+		t.Errorf("Test failed meta attribute page size is 50 not %d", meta.Limit)
 	}
 }
 
@@ -81,13 +75,12 @@ func TestGetVillagesWithCursorPagination(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(0, 50, "1101142002", "", "", "")
-	expectedMeta := repository.MetaEndpoint{
-		TotalPage: 1676,
-		PageSize:  50,
-		LastArea:  repository.EncodeCursor("1102012011", []byte(repository.TempSecret)),
-		Page:      0,
-	}
+	filter := request.NewVillageFilter(50, "1101142002", "", "", "")
+	expectedMeta := request.NewPagination(
+		"1102012011",
+		50,
+		true,
+	)
 	_, meta, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -111,7 +104,7 @@ func TestGetVillagesByCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(0, 1, "", "", "1102012011", "")
+	filter := request.NewVillageFilter(1, "", "", "1102012011", "")
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -130,7 +123,7 @@ func TestGetVillagesByCode2(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(0, 1, "", "", "1104022013", "")
+	filter := request.NewVillageFilter(1, "", "", "1104022013", "")
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -149,7 +142,7 @@ func testGetVillagesByUnknownCode(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(0, 50, "", "", "140208111", "")
+	filter := request.NewVillageFilter(50, "", "", "140208111", "")
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -165,7 +158,7 @@ func TestGetVillagesByName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(0, 50, "", "TANAH MERAH", "", "")
+	filter := request.NewVillageFilter(50, "", "TANAH MERAH", "", "")
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -184,7 +177,7 @@ func TestGetVillagesByUnknownName(t *testing.T) {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
 	repo := repository.NewRepository(db)
-	filter := request.NewVillageFilter(0, 50, "", "Detroit", "", "")
+	filter := request.NewVillageFilter(50, "", "Detroit", "", "")
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -202,7 +195,7 @@ func TestGetVillagesByDistrict(t *testing.T) {
 	repo := repository.NewRepository(db)
 	cityCode := "352613"
 	expectedLength := 23
-	filter := request.NewVillageFilter(0, 50, "", "", "", cityCode)
+	filter := request.NewVillageFilter(50, "", "", "", cityCode)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -223,7 +216,7 @@ func TestGetVillagesByDistrict2(t *testing.T) {
 	repo := repository.NewRepository(db)
 	cityCode := "120707"
 	expectedLength := 17
-	filter := request.NewVillageFilter(0, 50, "", "", "", cityCode)
+	filter := request.NewVillageFilter(50, "", "", "", cityCode)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -244,7 +237,7 @@ func TestGetVillagesByUnknownDistrict(t *testing.T) {
 	repo := repository.NewRepository(db)
 	cityCode := "70001"
 	expectedLength := 0
-	filter := request.NewVillageFilter(0, 50, "", "", "", cityCode)
+	filter := request.NewVillageFilter(50, "", "", "", cityCode)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
@@ -262,7 +255,7 @@ func TestGetVillagesByUnknownDistrict2(t *testing.T) {
 	repo := repository.NewRepository(db)
 	cityCode := "80001"
 	expectedLength := 0
-	filter := request.NewVillageFilter(0, 50, "", "", "", cityCode)
+	filter := request.NewVillageFilter(50, "", "", "", cityCode)
 	p, _, err := repo.GetVillages(filter)
 	if err != nil {
 		t.Fatalf("Test Failed : %v", err)
