@@ -1,81 +1,70 @@
 package db
 
-type MigrationTable struct {
-	Table string
-	Query string
+import (
+	"database/sql"
+	"fmt"
+	"os"
+)
+
+type MigrationFile struct {
+	Filepath  string
+	Statement []byte
 }
 
-func NewMigrationTable(table, query string) *MigrationTable {
-	return &MigrationTable{table, query}
+func NewMigrationFile(filepath string) (*MigrationFile, error) {
+	statement, err := os.ReadFile(filepath)
+	if err != nil {
+		return nil, err
+	}
+	return &MigrationFile{Statement: statement, Filepath: filepath}, nil
 }
 
-func GetProvinceTableSchema() string {
-	return `CREATE TABLE provinces (
-			  id INTEGER PRIMARY KEY AUTOINCREMENT,
-			  code CHAR(2) NOT NULL UNIQUE,
-			  name TEXT NOT NULL,
-			  meta TEXT)`
+func EnsureMigrationTableExist(db *sql.DB) error {
+	_, err := db.Exec(`
+	CREATE TABLE IF NOT EXISTS migration (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		filename TEXT UNIQUE,
+		migrated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+	);`)
+	return err
 }
 
-func GetCityTableSchema() string {
-	return `CREATE TABLE cities (
-			  id INTEGER PRIMARY KEY AUTOINCREMENT,
-			  code CHAR(4) NOT NULL UNIQUE,
-			  province_code CHAR(2) NOT NULL,
-			  name TEXT NOT NULL,
-			  meta TEXT,
-			  FOREIGN KEY (province_code)
-			    REFERENCES provinces(code)
-			    ON DELETE RESTRICT
-			    ON UPDATE CASCADE)`
-}
+func RunMigrationsFullyBlind(db *sql.DB, files []*MigrationFile) ([]string, error) {
+	if len(files) == 0 {
+		return nil, nil
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
 
-func GetDistrictTableSchema() string {
-	return `CREATE TABLE districts (
-			  id INTEGER PRIMARY KEY AUTOINCREMENT,
-			  code CHAR(7) NOT NULL UNIQUE,
-			  city_code CHAR(4) NOT NULL,
-			  name TEXT NOT NULL,
-			  meta TEXT,
-			  FOREIGN KEY (city_code)
-			    REFERENCES cities(code)
-			    ON DELETE RESTRICT
-			    ON UPDATE CASCADE)`
-}
+	executed := []string{}
 
-func GetVillageTableSchema() string {
-	return `CREATE TABLE villages (
-			  id INTEGER PRIMARY KEY AUTOINCREMENT,
-			  code CHAR(10) NOT NULL UNIQUE,
-			  district_code CHAR(7) NOT NULL,
-			  name TEXT NOT NULL,
-			  meta TEXT,
-			  FOREIGN KEY (district_code)
-			    REFERENCES districts(code)
-			    ON DELETE RESTRICT
-				ON UPDATE CASCADE)`
-}
+	for _, f := range files {
+		res, err := tx.Exec(`
+			INSERT OR IGNORE INTO migration(filename) VALUES(?)
+		`, f.Filepath)
+		if err != nil {
+			return executed, fmt.Errorf("failed to insert migration %s: %w", f.Filepath, err)
+		}
+		affected, err := res.RowsAffected()
+		if err != nil {
+			return executed, fmt.Errorf("failed to check rows affected for %s: %w", f.Filepath, err)
+		}
+		if affected == 0 {
+			continue
+		}
+		if _, err := tx.Exec(string(f.Statement)); err != nil {
+			return executed, fmt.Errorf("failed to execute migration %s: %w", f.Filepath, err)
+		}
 
-func GetVillageTableIndexQuery() string {
-	return `
-		CREATE INDEX idx_villages_district_code ON villages (district_code);
-		CREATE INDEX idx_villages_name ON villages (name);
-		`
-}
+		executed = append(executed, f.Filepath)
+	}
 
-func GetDistrictTableIndexQuery() string {
-	return `
-	CREATE INDEX idx_districts_city_code ON districts (city_code);
-	CREATE INDEX idx_districts_name ON districts (name);
-	`
-}
+	if err := tx.Commit(); err != nil {
+		return executed, err
+	}
 
-func GetCityTableIndexQuery() string {
-	return `
-	CREATE INDEX idx_cities_province_code ON cities (province_code);
-	CREATE INDEX idx_cities_name ON cities (name);`
-}
-
-func GetProvinceTableIndexQuery() string {
-	return `CREATE INDEX idx_province_name ON provinces (name)`
+	return executed, nil
 }

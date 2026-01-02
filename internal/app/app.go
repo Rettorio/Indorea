@@ -4,6 +4,7 @@ package app
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"rettorio/indorea/internal/db"
 	"rettorio/indorea/internal/log"
 
@@ -46,20 +47,43 @@ func RunSeeding() error {
 }
 
 func RunMigrating() error {
-	err := log.InitLogger()
-	if err != nil {
-		return err
-	}
 	appDb, err := db.Connect("database/app.db")
 	if err != nil {
 		return fmt.Errorf("cannot initiate database: %w", err)
 	}
-	log.ConsoleLog.Info("Database Migration start...")
-	err = db.Migrate(appDb)
+	filedir, err := os.ReadDir("database/migrate")
 	if err != nil {
-		return fmt.Errorf("Database Migration Failed due to %w", err)
+		return err
 	}
-	log.ConsoleLog.Info("Database Migration Completed ✔")
+	files := make([]*db.MigrationFile, 0)
+	for _, file := range filedir {
+		if !file.IsDir() {
+			mfile, err := db.NewMigrationFile("database/migrate/" + file.Name())
+			if err != nil {
+				log.ConsoleLog.Warnf("Failed to read %s : %s", "database/migrate/"+file.Name(), err.Error())
+				continue
+			}
+			files = append(files, mfile)
+		}
+	}
+	// ensure migration table is exist before execute migration statements
+	// the only error its produces is database connection errors
+	err = db.EnsureMigrationTableExist(appDb)
+	if err != nil {
+		return err
+	}
+	executedMigration, err := db.RunMigrationsFullyBlind(appDb, files)
+	if err != nil {
+		return err
+	}
+	// write result log
+	for _, emg := range executedMigration {
+		log.ConsoleLog.Infof("%s executed ✅", emg)
+	}
+	if len(executedMigration) == 0 {
+		log.ConsoleLog.Info("No migration files left to migrate try to create migration file using createMigrate command")
+		return nil
+	}
 	return nil
 }
 

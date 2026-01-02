@@ -4,10 +4,14 @@ Copyright © 2025 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
+	"os"
 	"rettorio/indorea/internal/app"
+	"rettorio/indorea/internal/log"
 
 	"github.com/spf13/cobra"
 )
+
+var freshRun bool
 
 // migrateCmd represents the migrate command
 var migrateCmd = &cobra.Command{
@@ -15,9 +19,20 @@ var migrateCmd = &cobra.Command{
 	Short: "Migrate database schema for app",
 	Long: `This command is needed and part of innit command its function is to
 	build base structure to save region data from csv into database engine,
-	Creating table,constraints and indexes. check internal/db/migrate.go for more information..`,
+	Creating table,constraints and indexes`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if err := app.RunMigrating(); err != nil {
+		err := log.InitLogger()
+		if err != nil {
+			return err
+		}
+		if freshRun {
+			err = os.Remove("database/app.db")
+			if err != nil {
+				return err
+			}
+			log.ConsoleLog.Info("Run Fresh Migration...")
+		}
+		if err = app.RunMigrating(); err != nil {
 			return err
 		}
 		return nil
@@ -25,6 +40,7 @@ var migrateCmd = &cobra.Command{
 }
 
 func init() {
+	migrateCmd.Flags().BoolVarP(&freshRun, "fresh", "f", false, "Purge all tables and execute all migrations")
 	rootCmd.AddCommand(migrateCmd)
 
 	// Here you will define your flags and configuration settings.
