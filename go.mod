@@ -3,17 +3,14 @@ module rettorio/indorea
 go 1.25.3
 
 require (
+	github.com/go-chi/chi/v5 v5.2.3
 	github.com/sirupsen/logrus v1.9.3
 	github.com/spf13/cobra v1.10.2
-	github.com/tursodatabase/libsql-client-go v0.0.0-20251205113610-b69dd6e475fc
 	modernc.org/sqlite v1.40.1
 )
 
 require (
-	github.com/antlr4-go/antlr/v4 v4.13.0 // indirect
-	github.com/coder/websocket v1.8.12 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
-	github.com/go-chi/chi/v5 v5.2.3 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
