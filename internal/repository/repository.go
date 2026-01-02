@@ -26,11 +26,12 @@ func NewRepository(DB *sql.DB) *Repository {
 }
 
 func (r *Repository) GetProvinces(filter *request.ProvinceFilter) ([]db.Province, *request.Pagination, error) {
-	baseQuery := "SELECT id,code,name"
+	var baseQuery strings.Builder
+	baseQuery.WriteString("SELECT id,code,name")
 	if filter.WithMetaData {
-		baseQuery += ",meta"
+		baseQuery.WriteString(",meta")
 	}
-	baseQuery += " FROM provinces"
+	baseQuery.WriteString(" FROM provinces")
 	var (
 		conditions []string
 		args       []any
@@ -53,14 +54,14 @@ func (r *Repository) GetProvinces(filter *request.ProvinceFilter) ([]db.Province
 	}
 
 	if len(conditions) > 0 {
-		baseQuery += " WHERE " + strings.Join(conditions, " AND ")
+		baseQuery.WriteString(" WHERE " + strings.Join(conditions, " AND "))
 	}
-	baseQuery += " ORDER BY code ASC"
-	baseQuery += " LIMIT ?"
+	baseQuery.WriteString(" ORDER BY code ASC")
+	baseQuery.WriteString(" LIMIT ?")
 	args = append(args, filter.Size+1)
 	var provinces []db.Province
 
-	rows, err := r.DB.Query(baseQuery, args...)
+	rows, err := r.DB.Query(baseQuery.String(), args...)
 	if err != nil {
 		return nil, &pagination, err
 	}
@@ -97,11 +98,12 @@ func (r *Repository) GetProvinces(filter *request.ProvinceFilter) ([]db.Province
 }
 
 func (r *Repository) GetCities(filter *request.CityFilter) ([]db.City, *request.Pagination, error) {
-	baseQuery := "SELECT id,code,province_code,name"
+	var baseQuery strings.Builder
+	baseQuery.WriteString("SELECT id,code,province_code,name")
 	if filter.WithMetaData {
-		baseQuery += ",meta"
+		baseQuery.WriteString(",meta")
 	}
-	baseQuery += " FROM cities"
+	baseQuery.WriteString(" FROM cities")
 	var (
 		conditions []string
 		args       []any
@@ -128,11 +130,11 @@ func (r *Repository) GetCities(filter *request.CityFilter) ([]db.City, *request.
 		args = append(args, filter.Cursor)
 	}
 	if len(conditions) > 0 {
-		baseQuery += " WHERE " + strings.Join(conditions, " AND ")
+		baseQuery.WriteString(" WHERE " + strings.Join(conditions, " AND "))
 	}
-	baseQuery += " ORDER BY code ASC LIMIT ?"
+	baseQuery.WriteString(" ORDER BY code ASC LIMIT ?")
 	args = append(args, filter.Size+1)
-	rows, err := r.DB.Query(baseQuery, args...)
+	rows, err := r.DB.Query(baseQuery.String(), args...)
 	if err != nil {
 		return nil, &pagination, err
 	}
@@ -147,7 +149,7 @@ func (r *Repository) GetCities(filter *request.CityFilter) ([]db.City, *request.
 			metaArea, _ := db.NewMetaAreaFromJson(metadata)
 			c.Meta = metaArea
 		} else {
-			if err := rows.Scan(&c.ID, &c.Code, &c.ProvinceCode); err != nil {
+			if err := rows.Scan(&c.ID, &c.Code, &c.ProvinceCode, &c.Name); err != nil {
 				return nil, &pagination, err
 			}
 		}
@@ -167,11 +169,12 @@ func (r *Repository) GetCities(filter *request.CityFilter) ([]db.City, *request.
 }
 
 func (r *Repository) GetDistricts(filter *request.DistrictFilter) ([]db.District, *request.Pagination, error) {
-	baseQuery := "SELECT id,code,city_code,name"
+	var baseQuery strings.Builder
+	baseQuery.WriteString("SELECT id,code,city_code,name")
 	if filter.WithMetaData {
-		baseQuery += ",meta"
+		baseQuery.WriteString(",meta")
 	}
-	baseQuery += " FROM districts"
+	baseQuery.WriteString(" FROM districts")
 	var (
 		conditions []string
 		args       []any
@@ -194,14 +197,14 @@ func (r *Repository) GetDistricts(filter *request.DistrictFilter) ([]db.District
 		args = append(args, filter.Cursor)
 	}
 	if len(conditions) > 0 {
-		baseQuery += " WHERE " + strings.Join(conditions, " AND ")
+		baseQuery.WriteString(" WHERE " + strings.Join(conditions, " AND "))
 	}
-	baseQuery += " ORDER BY code ASC LIMIT ?"
+	baseQuery.WriteString(" ORDER BY code ASC LIMIT ?")
 	args = append(args, filter.Size+1)
 	pagination.Limit = filter.Size
 
 	// execute the query
-	rows, err := r.DB.Query(baseQuery, args...)
+	rows, err := r.DB.Query(baseQuery.String(), args...)
 	if err != nil {
 		return nil, &pagination, nil
 	}
@@ -235,11 +238,11 @@ func (r *Repository) GetDistricts(filter *request.DistrictFilter) ([]db.District
 }
 
 func (r *Repository) GetVillages(filter *request.VillageFilter) ([]db.Village, *request.Pagination, error) {
-	baseQuery := "SELECT id,code,district_code,name"
+	var baseQuery strings.Builder
 	if filter.WithMetaData {
-		baseQuery += ",meta"
+		baseQuery.WriteString(",meta")
 	}
-	baseQuery += " FROM villages"
+	baseQuery.WriteString(" FROM villages")
 	var (
 		conditions []string
 		args       []any
@@ -262,14 +265,14 @@ func (r *Repository) GetVillages(filter *request.VillageFilter) ([]db.Village, *
 		args = append(args, filter.Cursor)
 	}
 	if len(conditions) > 0 {
-		baseQuery += " WHERE " + strings.Join(conditions, " AND ")
+		baseQuery.WriteString(" WHERE " + strings.Join(conditions, " AND "))
 	}
-	baseQuery += " ORDER BY code ASC LIMIT ?"
+	baseQuery.WriteString(" ORDER BY code ASC LIMIT ?")
 	args = append(args, filter.Size+1)
 	pagination.Limit = filter.Size
 
 	// execute
-	rows, err := r.DB.Query(baseQuery, args...)
+	rows, err := r.DB.Query(baseQuery.String(), args...)
 	if err != nil {
 		return nil, &pagination, err
 	}
