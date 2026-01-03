@@ -10,7 +10,7 @@ import (
 )
 
 func TestGetDistrict(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -32,7 +32,7 @@ func TestGetDistrict(t *testing.T) {
 }
 
 func TestGetDistrictSize20(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -54,7 +54,7 @@ func TestGetDistrictSize20(t *testing.T) {
 }
 
 func TestGetDistrictPagination(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -70,7 +70,7 @@ func TestGetDistrictPagination(t *testing.T) {
 }
 
 func TestGetDistrictWithCursorPagination(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -99,7 +99,7 @@ func TestGetDistrictWithCursorPagination(t *testing.T) {
 }
 
 func TestGetDistrictByCode(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -118,7 +118,7 @@ func TestGetDistrictByCode(t *testing.T) {
 }
 
 func TestGetDistrictByCode2(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -137,7 +137,7 @@ func TestGetDistrictByCode2(t *testing.T) {
 }
 
 func testGetDistrictByUnknownCode(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -153,7 +153,7 @@ func testGetDistrictByUnknownCode(t *testing.T) {
 }
 
 func TestGetDistrictByName(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -172,7 +172,7 @@ func TestGetDistrictByName(t *testing.T) {
 }
 
 func TestGetDistrictByUnknownName(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -188,7 +188,7 @@ func TestGetDistrictByUnknownName(t *testing.T) {
 }
 
 func TestGetDistrictByCity(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -209,7 +209,7 @@ func TestGetDistrictByCity(t *testing.T) {
 }
 
 func TestGetDistrictByCity2(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -230,7 +230,7 @@ func TestGetDistrictByCity2(t *testing.T) {
 }
 
 func TestGetDistrictByUnknownCity(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -248,7 +248,7 @@ func TestGetDistrictByUnknownCity(t *testing.T) {
 }
 
 func TestGetDistrictByUnknownCity2(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}

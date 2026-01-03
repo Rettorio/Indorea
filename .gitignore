@@ -1,5 +1,6 @@
 *.db
 *.log
 *.exe
+.env
 TODO.md
 Indorea

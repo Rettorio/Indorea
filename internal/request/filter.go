@@ -3,6 +3,7 @@
 package request
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 )
@@ -20,10 +21,14 @@ func NewDistrictFilter(Size int, Cursor, Name, Code, CityCode string, WithMetaDa
 	return &DistrictFilter{Size, Cursor, Name, Code, CityCode, WithMetaData}
 }
 
-func NewDistrictFilterFromRequest(r *http.Request) *DistrictFilter {
+func NewDistrictFilterFromRequest(r *http.Request) (*DistrictFilter, error) {
 	cursor := r.URL.Query().Get("c")
 	if cursor != "" {
-		cursor, _ = DecodeCursor(cursor, []byte(TempSecret))
+		c, valid := DecodeCursor(cursor)
+		if !valid {
+			return nil, fmt.Errorf("Cursor is not valid!")
+		}
+		cursor = c
 	}
 	return &DistrictFilter{
 		Size:         getIntQuery(r, "size", 10),
@@ -32,7 +37,7 @@ func NewDistrictFilterFromRequest(r *http.Request) *DistrictFilter {
 		Code:         r.URL.Query().Get("code"),
 		CityCode:     r.URL.Query().Get("province_code"),
 		WithMetaData: getBoolQuery(r, "withMetaData", false),
-	}
+	}, nil
 }
 
 type VillageFilter struct {
@@ -48,10 +53,14 @@ func NewVillageFilter(Size int, Cursor, Name, Code, DistrictCode string, WithMet
 	return &VillageFilter{Size, Cursor, Name, Code, DistrictCode, WithMetaData}
 }
 
-func NewVillageFilterFromRequest(r *http.Request) *VillageFilter {
+func NewVillageFilterFromRequest(r *http.Request) (*VillageFilter, error) {
 	cursor := r.URL.Query().Get("c")
 	if cursor != "" {
-		cursor, _ = DecodeCursor(cursor, []byte(TempSecret))
+		c, valid := DecodeCursor(cursor)
+		if !valid {
+			return nil, fmt.Errorf("Cursor is not valid!")
+		}
+		cursor = c
 	}
 	return &VillageFilter{
 		Size:         getIntQuery(r, "size", 10),
@@ -60,7 +69,7 @@ func NewVillageFilterFromRequest(r *http.Request) *VillageFilter {
 		Code:         r.URL.Query().Get("code"),
 		DistrictCode: r.URL.Query().Get("province_code"),
 		WithMetaData: getBoolQuery(r, "withMetaData", false),
-	}
+	}, nil
 }
 
 type CityFilter struct {
@@ -76,10 +85,14 @@ func NewCityFilter(Size int, Cursor, Name, Code, ProvinceCode string, WithMetaDa
 	return &CityFilter{Size, Cursor, Name, Code, ProvinceCode, WithMetaData}
 }
 
-func NewCityFilterFromRequest(r *http.Request) *CityFilter {
+func NewCityFilterFromRequest(r *http.Request) (*CityFilter, error) {
 	cursor := r.URL.Query().Get("c")
 	if cursor != "" {
-		cursor, _ = DecodeCursor(cursor, []byte(TempSecret))
+		c, valid := DecodeCursor(cursor)
+		if !valid {
+			return nil, fmt.Errorf("Cursor is not valid!")
+		}
+		cursor = c
 	}
 	return &CityFilter{
 		Size:         getIntQuery(r, "size", 10),
@@ -88,7 +101,7 @@ func NewCityFilterFromRequest(r *http.Request) *CityFilter {
 		Code:         r.URL.Query().Get("code"),
 		ProvinceCode: r.URL.Query().Get("province_code"),
 		WithMetaData: getBoolQuery(r, "withMetaData", false),
-	}
+	}, nil
 }
 
 type ProvinceFilter struct {
@@ -103,10 +116,14 @@ func NewProvinceFilter(Size int, Cursor, Name, Code string, WithMetaData bool) *
 	return &ProvinceFilter{Size, Cursor, Name, Code, WithMetaData}
 }
 
-func NewProvinceFilterFromRequest(r *http.Request) *ProvinceFilter {
+func NewProvinceFilterFromRequest(r *http.Request) (*ProvinceFilter, error) {
 	cursor := r.URL.Query().Get("c")
 	if cursor != "" {
-		cursor, _ = DecodeCursor(cursor, []byte(TempSecret))
+		c, valid := DecodeCursor(cursor)
+		if !valid {
+			return nil, fmt.Errorf("Cursor is not valid!")
+		}
+		cursor = c
 	}
 	return &ProvinceFilter{
 		Size:         getIntQuery(r, "size", 10),
@@ -114,7 +131,7 @@ func NewProvinceFilterFromRequest(r *http.Request) *ProvinceFilter {
 		Name:         r.URL.Query().Get("name"),
 		Code:         r.URL.Query().Get("code"),
 		WithMetaData: getBoolQuery(r, "withMetaData", false),
-	}
+	}, nil
 }
 
 func getIntQuery(r *http.Request, key string, defaultVal int) int {

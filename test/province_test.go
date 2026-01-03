@@ -10,7 +10,7 @@ import (
 )
 
 func TestGetProvince(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -32,7 +32,7 @@ func TestGetProvince(t *testing.T) {
 }
 
 func TestGetProvinceSize20(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -54,7 +54,7 @@ func TestGetProvinceSize20(t *testing.T) {
 }
 
 func TestGetProvincePagination(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -70,7 +70,7 @@ func TestGetProvincePagination(t *testing.T) {
 }
 
 func TestGetProvinceWithCursorPagination(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -99,7 +99,7 @@ func TestGetProvinceWithCursorPagination(t *testing.T) {
 }
 
 func TestGetProvinceByCode(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -118,7 +118,7 @@ func TestGetProvinceByCode(t *testing.T) {
 }
 
 func TestGetProvinceByCode2(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -137,7 +137,7 @@ func TestGetProvinceByCode2(t *testing.T) {
 }
 
 func testGetProvinceByUnknownCode(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -153,7 +153,7 @@ func testGetProvinceByUnknownCode(t *testing.T) {
 }
 
 func TestGetProvinceByName(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -172,7 +172,7 @@ func TestGetProvinceByName(t *testing.T) {
 }
 
 func TestGetProvinceByUnknownName(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}

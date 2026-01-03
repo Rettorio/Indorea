@@ -10,7 +10,7 @@ import (
 )
 
 func TestGetVillages(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -32,7 +32,7 @@ func TestGetVillages(t *testing.T) {
 }
 
 func TestGetVillagesSize100(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -54,7 +54,7 @@ func TestGetVillagesSize100(t *testing.T) {
 }
 
 func TestGetVillagesPagination(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -70,7 +70,7 @@ func TestGetVillagesPagination(t *testing.T) {
 }
 
 func TestGetVillagesWithCursorPagination(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -99,7 +99,7 @@ func TestGetVillagesWithCursorPagination(t *testing.T) {
 }
 
 func TestGetVillagesByCode(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -118,7 +118,7 @@ func TestGetVillagesByCode(t *testing.T) {
 }
 
 func TestGetVillagesByCode2(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -137,7 +137,7 @@ func TestGetVillagesByCode2(t *testing.T) {
 }
 
 func testGetVillagesByUnknownCode(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -153,7 +153,7 @@ func testGetVillagesByUnknownCode(t *testing.T) {
 }
 
 func TestGetVillagesByName(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -172,7 +172,7 @@ func TestGetVillagesByName(t *testing.T) {
 }
 
 func TestGetVillagesByUnknownName(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -188,7 +188,7 @@ func TestGetVillagesByUnknownName(t *testing.T) {
 }
 
 func TestGetVillagesByDistrict(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -209,7 +209,7 @@ func TestGetVillagesByDistrict(t *testing.T) {
 }
 
 func TestGetVillagesByDistrict2(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -230,7 +230,7 @@ func TestGetVillagesByDistrict2(t *testing.T) {
 }
 
 func TestGetVillagesByUnknownDistrict(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}
@@ -248,7 +248,7 @@ func TestGetVillagesByUnknownDistrict(t *testing.T) {
 }
 
 func TestGetVillagesByUnknownDistrict2(t *testing.T) {
-	db, err := db.Connect("../database/app.db")
+	db, err := db.Connect()
 	if err != nil {
 		t.Fatalf("Failed to get db instance : %v", err)
 	}

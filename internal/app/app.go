@@ -13,7 +13,7 @@ import (
 
 func RunSeeding() error {
 	log.InitLogger()
-	appDb, err := db.Connect("database/app.db")
+	appDb, err := db.Connect()
 	if err != nil {
 		return fmt.Errorf("cannot initiate database: %w", err)
 	}
@@ -47,7 +47,7 @@ func RunSeeding() error {
 }
 
 func RunMigrating() error {
-	appDb, err := db.Connect("database/app.db")
+	appDb, err := db.Connect()
 	if err != nil {
 		return fmt.Errorf("cannot initiate database: %w", err)
 	}
@@ -89,8 +89,13 @@ func RunMigrating() error {
 
 func RunService() error {
 	// log.ConsoleLog.Info("TODO : Implement Api Service")
-	// 	appDb, err := db.Connect("database/app.db")
-	appDb, err := db.Connect("database/app.db")
+	httpPort := os.Getenv("DEFAULT_PORT")
+	if httpPort == "" {
+		// fallback to default port
+		httpPort = "3000"
+	}
+
+	appDb, err := db.Connect()
 	if err != nil {
 		return fmt.Errorf("cannot initiate database: %w", err)
 	}
@@ -100,7 +105,7 @@ func RunService() error {
 	r.Get("/api/city", handler.CityHanlder)
 	r.Get("/api/district", handler.DistrictHanlder)
 	r.Get("/api/village", handler.VillageHanlder)
-	err = http.ListenAndServe(":3000", r)
+	err = http.ListenAndServe(":"+httpPort, r)
 	if err != nil {
 		return err
 	}

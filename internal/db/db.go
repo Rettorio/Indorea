@@ -5,14 +5,16 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"path/filepath"
 	"rettorio/indorea/internal/log"
+	"runtime"
 
 	_ "modernc.org/sqlite"
 )
 
-func Connect(dbPath string) (*sql.DB, error) {
+func Connect() (*sql.DB, error) {
 	// write connection string
-	cns := "file:" + dbPath + "?mode=rwc&cache=shared"
+	cns := "file:" + getDbPath() + "?mode=rwc&cache=shared"
 	tdb, err := sql.Open("sqlite", cns)
 	if err != nil {
 		log.FileLog.Error("[init_db]> failed to connect to database ", err)
@@ -23,6 +25,26 @@ func Connect(dbPath string) (*sql.DB, error) {
 		return nil, err
 	}
 	return tdb, err
+}
+
+func getDbPath() string {
+	// fallback path
+	_, filename, _, _ := runtime.Caller(0)
+	dir := filepath.Dir(filename)
+	defaultPath := filepath.Join(dir, "../../database/app.db")
+
+	envPath := os.Getenv("DB_PATH")
+	if envPath == "" {
+		return defaultPath
+	}
+
+	// resolve relative path
+	if !filepath.IsAbs(envPath) {
+		rootDir := filepath.Join(dir, "../..") // project root
+		return filepath.Join(rootDir, envPath)
+	}
+
+	return envPath
 }
 
 func Seeding(table SeedingTable, db *sql.DB) error {
