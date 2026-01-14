@@ -239,6 +239,7 @@ func (r *Repository) GetDistricts(filter *request.DistrictFilter) ([]db.District
 
 func (r *Repository) GetVillages(filter *request.VillageFilter) ([]db.Village, *request.Pagination, error) {
 	var baseQuery strings.Builder
+	baseQuery.WriteString("SELECT id,code,district_code,name")
 	if filter.WithMetaData {
 		baseQuery.WriteString(",meta")
 	}
